@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft-Like Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            font-size: 16px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+        }
+        
+        #crosshair::before,
+        #crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        #crosshair::before {
+            width: 2px;
+            height: 10px;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        #crosshair::after {
+            width: 10px;
+            height: 2px;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        #inventory {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .inventory-slot {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #888;
+            background: rgba(50, 50, 50, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            color: #fff;
+            border-radius: 3px;
+        }
+        
+        .inventory-slot.active {
+            border-color: #fff;
+            background: rgba(100, 100, 100, 0.8);
+        }
+        
+        #instructions {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <div id="info">
+            <div>FPS: <span id="fps">60</span></div>
+            <div>Position: <span id="pos">0, 0, 0</span></div>
+        </div>
+        <div id="crosshair"></div>
+        <div id="inventory">
+            <div class="inventory-slot active" data-block="dirt">🟫</div>
+            <div class="inventory-slot" data-block="stone">⬜</div>
+            <div class="inventory-slot" data-block="grass">🟩</div>
+            <div class="inventory-slot" data-block="sand">🟨</div>
+            <div class="inventory-slot" data-block="wood">🪵</div>
+            <div class="inventory-slot" data-block="leaves">🌿</div>
+            <div class="inventory-slot" data-block="water">💧</div>
+            <div class="inventory-slot" data-block="lava">🔥</div>
+        </div>
+        <div id="instructions">
+            <strong>Controls:</strong><br>
+            W/A/S/D - Move<br>
+            Space - Jump<br>
+            Left Click - Break<br>
+            Right Click - Place<br>
+            1-8 - Select Block<br>
+            P - Pause
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
