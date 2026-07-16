@@ -50,7 +50,7 @@ let raycaster, mouse;
 
 // Player setup
 let player = {
-    position: new THREE.Vector3(0, 100, 0),
+    position: new THREE.Vector3(0, 80, 0),
     velocity: new THREE.Vector3(0, 0, 0),
     onGround: false,
     speed: 0.15,
@@ -143,22 +143,20 @@ function generateChunk(chunkX, chunkZ) {
             const worldX = chunkX * CONFIG.CHUNK_SIZE + x;
             const worldZ = chunkZ * CONFIG.CHUNK_SIZE + z;
             
-            // Simple terrain generation
-            const height = Math.floor(50 + Math.sin(worldX * 0.05) * 10 + Math.cos(worldZ * 0.05) * 10);
+            // Better terrain generation - higher mountains
+            const height = Math.floor(50 + Math.sin(worldX * 0.05) * 15 + Math.cos(worldZ * 0.05) * 15 + Math.sin(worldX * 0.02) * 20);
             
             for (let y = 0; y < CONFIG.WORLD_HEIGHT; y++) {
                 const index = x + z * CONFIG.CHUNK_SIZE + y * CONFIG.CHUNK_SIZE * CONFIG.CHUNK_SIZE;
                 
                 if (y === 0) {
                     chunk[index] = BLOCK_TYPES.STONE;
-                } else if (y < height - 3) {
+                } else if (y < height - 5) {
                     chunk[index] = BLOCK_TYPES.STONE;
-                } else if (y < height) {
+                } else if (y < height - 1) {
                     chunk[index] = BLOCK_TYPES.DIRT;
-                } else if (y === height) {
+                } else if (y === height - 1 || y === height) {
                     chunk[index] = BLOCK_TYPES.GRASS;
-                } else if (y < height + 3 && Math.random() > 0.7) {
-                    chunk[index] = BLOCK_TYPES.LEAVES;
                 }
             }
         }
@@ -222,7 +220,6 @@ function createChunkMesh(chunkX, chunkZ) {
 }
 
 function addBlockCube(vertices, colors, indices, indexOffset, x, y, z, r, g, b, blockType, chunk, chunkLocalX, chunkLocalZ) {
-    // Simplified: just add all vertices, we'll handle culling later
     const size = CONFIG.BLOCK_SIZE / 2;
     
     // Check if neighbors exist (simple occlusion culling)
@@ -236,7 +233,6 @@ function addBlockCube(vertices, colors, indices, indexOffset, x, y, z, r, g, b, 
         return chunk[neighborIndex] !== BLOCK_TYPES.AIR;
     };
     
-    // Only add faces that face air
     const baseVertices = [
         [-size, -size, -size],
         [size, -size, -size],
@@ -273,6 +269,16 @@ function addBlockCube(vertices, colors, indices, indexOffset, x, y, z, r, g, b, 
     if (!hasNeighbor(0, -1, 0)) {
         indices.push(indexOffset + 4, indexOffset + 5, indexOffset + 1);
         indices.push(indexOffset + 4, indexOffset + 1, indexOffset + 0);
+    }
+    // Right face
+    if (!hasNeighbor(1, 0, 0)) {
+        indices.push(indexOffset + 1, indexOffset + 5, indexOffset + 6);
+        indices.push(indexOffset + 1, indexOffset + 6, indexOffset + 2);
+    }
+    // Left face
+    if (!hasNeighbor(-1, 0, 0)) {
+        indices.push(indexOffset + 4, indexOffset + 0, indexOffset + 3);
+        indices.push(indexOffset + 4, indexOffset + 3, indexOffset + 7);
     }
 }
 
